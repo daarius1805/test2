@@ -3,16 +3,19 @@
  */
 const API_BASE = "http://localhost:3001";
 
-export interface PatientParams {
+export interface PatientProfile {
+  age?: number;
   ageRange?: { min?: number; max?: number };
   sex?: string;
+  primaryCondition?: string;
   condition?: string;
   comorbidities?: string[];
 }
 
 export interface AnalyzeRequestBody {
   query: string;
-  patient?: PatientParams;
+  mode?: "clinical" | "research";
+  patient?: PatientProfile;
 }
 
 export interface NormalizedPaper {
@@ -28,9 +31,13 @@ export interface NormalizedPaper {
   url?: string;
 }
 
+export type SafetyTier = "safe" | "caution" | "not-recommended" | "contraindicated";
+
 /** Mirrors backend AnalyzeResponse for type-safe rendering. */
 export interface AnalyzeResponse {
   query: string;
+  mode: "clinical" | "research";
+  patientProfile?: PatientProfile;
   papers: NormalizedPaper[];
   literature: {
     rankedPapers: Array<{ paper: NormalizedPaper; relevanceScore: number; reason?: string }>;
@@ -60,10 +67,28 @@ export interface AnalyzeResponse {
     statisticalStrength: number;
     outcomeComparisons?: Array<{ label: string; value: string; bar: number }>;
   };
-  patientMatch: {
+  patientSafety: {
+    safetyTier: SafetyTier;
     matchScore: number;
     mismatchReasons: string[];
+    clinicalAlerts: string[];
+    exclusionMatches: string[];
+    demographicGaps: string[];
+    alternativeOptions: string[];
+    plainLanguageSummary: string;
+    questionsForClinician: string[];
+    questionsForDoctor?: string[];
+  };
+  patientMatch?: {
+    safetyTier?: SafetyTier;
+    matchScore: number;
+    mismatchReasons: string[];
+    clinicalAlerts?: string[];
+    exclusionMatches?: string[];
+    demographicGaps?: string[];
+    alternativeOptions?: string[];
     plainLanguageSummary?: string;
+    questionsForClinician?: string[];
     questionsForDoctor?: string[];
   };
   synthesis: {
@@ -74,6 +99,16 @@ export interface AnalyzeResponse {
     conflictingEvidence?: string;
     keyFindings: string[];
     keyCitations: string[];
+    supportingEvidence?: string[];
+    contradictingEvidence?: string[];
+    safetyObjections?: string[];
+    biasOrDataGaps?: string[];
+    objectionResponses?: Array<{ objection: string; response: string }>;
+    clinicianSummary?: string;
+    patientExplanation?: string;
+    confidenceJustification?: string;
+    doNotProceed?: boolean;
+    verdict?: "proceed" | "evidence_insufficient" | "recommendation_unsafe" | "do_not_proceed";
   };
 }
 

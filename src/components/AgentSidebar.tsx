@@ -5,7 +5,7 @@ const agents = [
   { id: "research", label: "Research", icon: Search, path: "/results/research" },
   { id: "trial-quality", label: "Trial Quality", icon: FlaskConical, path: "/results/trial-quality" },
   { id: "statistics", label: "Statistics", icon: BarChart3, path: "/results/statistics" },
-  { id: "patient-match", label: "Patient Match", icon: Heart, path: "/results/patient-match" },
+  { id: "patient-match", label: "Patient Safety", icon: Heart, path: "/results/patient-match" },
   { id: "ethics", label: "Ethics & Bias", icon: ShieldCheck, path: "/results/ethics" },
 ];
 

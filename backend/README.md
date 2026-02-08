@@ -19,7 +19,10 @@ Node + TypeScript server for paper ingestion (PubMed, OpenAlex), multi-agent ana
 ## Endpoints
 
 - `GET /health` — returns `{ "status": "ok" }`
-- `POST /analyze` — body: `{ "query": "string", "patient": { "ageRange", "sex", "condition", "comorbidities" }? }`; returns full analysis (papers, literature, trialQuality, statistics, patientMatch, synthesis)
+- `POST /analyze` — body: `{ "query": "string", "mode": "clinical" | "research"?, "patient": PatientProfile? }`  
+  - `PatientProfile`: `{ age?, ageRange?, sex?, primaryCondition?, condition?, comorbidities? }`  
+  - Clinical mode requires: `age` (or ageRange), `sex`, `primaryCondition`  
+  - Returns: papers, literature, trialQuality, statistics, patientSafety, synthesis
 
 ## Structure
 
@@ -27,4 +30,4 @@ Node + TypeScript server for paper ingestion (PubMed, OpenAlex), multi-agent ana
 - **routes/analyze.ts** — POST /analyze handler
 - **analyzePipeline.ts** — orchestrates fetch → literature → trial quality + statistics + patient match → synthesis
 - **services/paperSources.ts** — PubMed (esearch + efetch) and OpenAlex; normalized paper format
-- **agents/** — literature (rank/filter), trialQuality (rules + Gemini), statistics (Gemini), patientMatch (match score), synthesis (Gemini, aggregates and conflicts)
+- **agents/** — literature (rank/filter), trialQuality (rules + Gemini), statistics (Gemini), patientSafety (safety tier, contraindications, demographic gaps), synthesis (Gemini, veto-aware, defends output)
