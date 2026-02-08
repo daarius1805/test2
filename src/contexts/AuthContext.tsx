@@ -27,6 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
     supabase.auth.getSession().then(({ data: { session } }) => {
       setSession(session);
       setUser(session?.user ?? null);
@@ -45,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signUp = useCallback(
     async (email: string, password: string, role?: string) => {
+      if (!supabase) return { error: new Error("Auth not configured") };
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -56,11 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signIn = useCallback(async (email: string, password: string) => {
+    if (!supabase) return { error: new Error("Auth not configured") };
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     return { error: error ?? null };
   }, []);
 
   const signInWithGoogle = useCallback(async () => {
+    if (!supabase) return { error: new Error("Auth not configured") };
     const redirectTo = `${window.location.origin}/dashboard`;
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
@@ -70,7 +77,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    if (supabase) await supabase.auth.signOut();
   }, []);
 
   const value: AuthContextType = {
